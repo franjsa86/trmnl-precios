@@ -58,6 +58,9 @@ jobs:
           TZ: America/Argentina/Buenos_Aires
         run: python build_site.py --data data.json --site sitio
       - uses: actions/configure-pages@v5
+        with:
+          # El token de afuera no puede prender Pages; este paso sí, con pages: write.
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: sitio
