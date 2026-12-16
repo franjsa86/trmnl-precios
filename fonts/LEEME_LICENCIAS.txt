@@ -1,0 +1,8 @@
+Tipografías incluidas (SIL Open Font License 1.1, https://openfontlicense.org):
+- Inter y Inter Display — The Inter Project Authors (https://github.com/rsms/inter)
+
+Los .ttf de esta carpeta son instancias estáticas generadas desde las fuentes variables,
+con cifras tabulares fijadas. Son versiones modificadas. La OFL permite redistribuirlas
+siempre que no se vendan solas y se mantenga este aviso.
+Se incluyen solo los cortes que usa la pantalla: Inter Regular, Medium y SemiBold,
+e Inter Display SemiBold.

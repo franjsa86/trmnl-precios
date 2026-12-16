@@ -1,0 +1,204 @@
+{
+ "_nota": "Solo lo que se dibuja. Sin cantidades, sin montos de cartera y sin cuentas. 'rueda' define el refresh_rate que se le dice al equipo.",
+ "estilo": "tablero_medio_b",
+ "formato": "png",
+ "zona": "America/Argentina/Buenos_Aires",
+ "rueda": {
+  "desde": "10:30",
+  "hasta": "17:30",
+  "dias": "lun-vie",
+  "refresh_seg": 900,
+  "refresh_resto_seg": 3600
+ },
+ "sparkline_dias": 30,
+ "umbrales": {
+  "acciones_rueda_min": 30,
+  "demora_fuente_min": 15,
+  "fx_ar_min": 120,
+  "divisa_min": 120,
+  "cripto_min": 30,
+  "gracia_sesiones": 0,
+  "cache_max_horas": 168
+ },
+ "indices": [
+  {
+   "id": "SPX",
+   "nombre": "S&P 500",
+   "clase": "indice",
+   "mercado": "US",
+   "cnbc": ".SPX",
+   "moneda": "USD"
+  },
+  {
+   "id": "NDX",
+   "nombre": "Nasdaq",
+   "clase": "indice",
+   "mercado": "US",
+   "cnbc": ".IXIC",
+   "nasdaq": "COMP",
+   "nasdaq_clase": "index",
+   "moneda": "USD"
+  },
+  {
+   "id": "BTC",
+   "nombre": "Bitcoin",
+   "clase": "cripto",
+   "mercado": "CRIPTO",
+   "binance": "BTCUSDT",
+   "coingecko": "bitcoin",
+   "cnbc": "BTC.CM=",
+   "moneda": "USD"
+  }
+ ],
+ "acciones": [
+  {
+   "id": "MELI",
+   "nombre": "MercadoLibre",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "MELI",
+   "nasdaq": "MELI"
+  },
+  {
+   "id": "MSFT",
+   "nombre": "Microsoft",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "MSFT",
+   "nasdaq": "MSFT"
+  },
+  {
+   "id": "NU",
+   "nombre": "Nu Holdings",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "NU",
+   "nasdaq": "NU"
+  },
+  {
+   "id": "AMZN",
+   "nombre": "Amazon",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "AMZN",
+   "nasdaq": "AMZN"
+  },
+  {
+   "id": "MCD",
+   "nombre": "McDonald's",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "MCD",
+   "nasdaq": "MCD"
+  },
+  {
+   "id": "TSLA",
+   "nombre": "Tesla",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "TSLA",
+   "nasdaq": "TSLA"
+  },
+  {
+   "id": "PFE",
+   "nombre": "Pfizer",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "PFE",
+   "nasdaq": "PFE"
+  },
+  {
+   "id": "PEP",
+   "nombre": "PepsiCo",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "PEP",
+   "nasdaq": "PEP"
+  },
+  {
+   "id": "DOW",
+   "nombre": "Dow",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "DOW",
+   "nasdaq": "DOW"
+  },
+  {
+   "id": "GIS",
+   "nombre": "General Mills",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "GIS",
+   "nasdaq": "GIS"
+  }
+ ],
+ "fx": [
+  {
+   "id": "MEP",
+   "nombre": "Dólar MEP",
+   "clase": "fx_ar",
+   "mercado": "AR",
+   "dolarapi": "bolsa",
+   "argentinadatos": "bolsa",
+   "criptoya": "mep",
+   "moneda": "ARS"
+  },
+  {
+   "id": "CCL",
+   "nombre": "Dólar CCL",
+   "clase": "fx_ar",
+   "mercado": "AR",
+   "dolarapi": "contadoconliqui",
+   "argentinadatos": "contadoconliqui",
+   "criptoya": "ccl",
+   "moneda": "ARS"
+  }
+ ],
+ "feriados": {
+  "US": [
+   "2026-12-25",
+   "2027-01-01",
+   "2027-01-18",
+   "2027-02-15",
+   "2027-03-26",
+   "2027-05-31",
+   "2027-06-18",
+   "2027-07-05",
+   "2027-09-06",
+   "2027-11-25",
+   "2027-12-24"
+  ],
+  "EU": [
+   "2026-12-25",
+   "2026-12-26",
+   "2027-01-01",
+   "2027-03-26",
+   "2027-03-29",
+   "2027-05-01",
+   "2027-12-24",
+   "2027-12-31"
+  ],
+  "AR": [
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-25",
+   "2027-01-01",
+   "2027-02-08",
+   "2027-02-09",
+   "2027-03-24",
+   "2027-03-26",
+   "2027-04-02",
+   "2027-05-25"
+  ]
+ }
+}
