@@ -4,6 +4,8 @@
 name: precios-trmnl
 
 on:
+  push:
+    branches: [main]
   schedule:
     # Lun–vie 10:30–17:30 ART (13:30–20:30 UTC), cada 15 min, corrido 7 min
     # para no caer justo en el :00 (ahí GitHub se congestiona).

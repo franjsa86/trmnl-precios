@@ -16,7 +16,7 @@ Arriba: S&P 500, Nasdaq, dólar MEP, dólar CCL y Bitcoin. Abajo, con minigráfi
 
 ## Cada cuánto se actualiza
 
-GitHub Actions baja los precios y publica la pantalla.
+GitHub Actions baja los precios y publica la pantalla. También corre cuando hay un cambio en `main`.
 
 - Lunes a viernes, de 10:30 a 17:30 (hora de Argentina): cada 15 minutos. El reloj de GitHub va unos minutos corrido para no caer justo en el cambio de hora. El equipo vuelve a preguntar a los 900 segundos.
 - El resto del tiempo, fines de semana incluidos: una vez por hora. El equipo vuelve a los 3600 segundos.
