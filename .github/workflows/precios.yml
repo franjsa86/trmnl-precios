@@ -1,4 +1,4 @@
-# Baja precios públicos, dibuja la pantalla y la publica en GitHub Pages.
+# Baja precios públicos, dibuja la pantalla y la publica en GitHub Pages..
 # El cron de GitHub está en UTC. Argentina es UTC-3 todo el año.
 # GitHub puede demorar o saltear una corrida, sobre todo en el cambio de hora.
 # 2026-12-16: un push que toca este archivo vuelve a registrar los cron (en un repo nuevo no arrancan solos).
