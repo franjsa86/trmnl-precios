@@ -429,6 +429,7 @@ def resolver(it, fuentes, cache_item, ahora, umbrales=None, feriados=None, cache
             "precio": None, "previo": None, "var_pct": None, "serie": [], "moneda": it.get("moneda"), "fuente": None,
             "fetched_at": iso(ahora), "as_of": None, "stale": True, "motivo_stale": "sin datos", "desde_cache": False,
             "intradia": None, "intentos": intentos}
+    if it.get("grupo"): base["grupo"] = it["grupo"]
     if elegido is None: return base
     base.update(precio=elegido["precio"], previo=elegido.get("previo"), serie=list(elegido.get("serie") or []),
                 moneda=elegido.get("moneda") or base["moneda"], fuente=elegido["fuente"], as_of=iso(elegido["as_of"]),

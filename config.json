@@ -48,17 +48,9 @@
  ],
  "acciones": [
   {
-   "id": "MELI",
-   "nombre": "MercadoLibre",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "MELI",
-   "nasdaq": "MELI"
-  },
-  {
    "id": "MSFT",
    "nombre": "Microsoft",
+   "grupo": "Tecnológicas",
    "clase": "accion",
    "mercado": "US",
    "moneda": "USD",
@@ -66,17 +58,9 @@
    "nasdaq": "MSFT"
   },
   {
-   "id": "NU",
-   "nombre": "Nu Holdings",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "NU",
-   "nasdaq": "NU"
-  },
-  {
    "id": "AMZN",
    "nombre": "Amazon",
+   "grupo": "Tecnológicas",
    "clase": "accion",
    "mercado": "US",
    "moneda": "USD",
@@ -84,17 +68,9 @@
    "nasdaq": "AMZN"
   },
   {
-   "id": "MCD",
-   "nombre": "McDonald's",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "MCD",
-   "nasdaq": "MCD"
-  },
-  {
    "id": "TSLA",
    "nombre": "Tesla",
+   "grupo": "Tecnológicas",
    "clase": "accion",
    "mercado": "US",
    "moneda": "USD",
@@ -102,40 +78,74 @@
    "nasdaq": "TSLA"
   },
   {
+   "id": "META",
+   "nombre": "Meta",
+   "grupo": "Tecnológicas",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "META",
+   "nasdaq": "META"
+  },
+  {
+   "id": "MELI",
+   "nombre": "MercadoLibre",
+   "grupo": "LATAM",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "MELI",
+   "nasdaq": "MELI"
+  },
+  {
+   "id": "NU",
+   "nombre": "Nu Holdings",
+   "grupo": "LATAM",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "NU",
+   "nasdaq": "NU"
+  },
+  {
+   "id": "GGAL",
+   "nombre": "Galicia",
+   "grupo": "LATAM",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "GGAL",
+   "nasdaq": "GGAL"
+  },
+  {
+   "id": "MCD",
+   "nombre": "McDonald's",
+   "grupo": "USA defensivas",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "MCD",
+   "nasdaq": "MCD"
+  },
+  {
+   "id": "KO",
+   "nombre": "Coca-Cola",
+   "grupo": "USA defensivas",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "KO",
+   "nasdaq": "KO"
+  },
+  {
    "id": "PFE",
    "nombre": "Pfizer",
+   "grupo": "USA defensivas",
    "clase": "accion",
    "mercado": "US",
    "moneda": "USD",
    "cnbc": "PFE",
    "nasdaq": "PFE"
-  },
-  {
-   "id": "PEP",
-   "nombre": "PepsiCo",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "PEP",
-   "nasdaq": "PEP"
-  },
-  {
-   "id": "DOW",
-   "nombre": "Dow",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "DOW",
-   "nasdaq": "DOW"
-  },
-  {
-   "id": "GIS",
-   "nombre": "General Mills",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "GIS",
-   "nasdaq": "GIS"
   }
  ],
  "fx": [
