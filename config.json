@@ -1,14 +1,10 @@
 {
- "_nota": "Solo lo que se dibuja. Sin cantidades, sin montos de cartera y sin cuentas. 'rueda' define el refresh_rate que se le dice al equipo.",
+ "_nota": "Solo lo que se dibuja. Sin cantidades, sin montos de cartera y sin cuentas. refresh_seg es lo que se le dice al equipo, a toda hora.",
  "estilo": "tablero_medio_b",
  "formato": "png",
  "zona": "America/Argentina/Buenos_Aires",
  "rueda": {
-  "desde": "10:30",
-  "hasta": "17:30",
-  "dias": "lun-vie",
-  "refresh_seg": 900,
-  "refresh_resto_seg": 3600
+  "refresh_seg": 900
  },
  "sparkline_dias": 30,
  "umbrales": {

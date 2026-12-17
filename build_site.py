@@ -29,23 +29,9 @@ def _zona():
         return dt.timezone(dt.timedelta(hours=-3))
 
 
-def en_rueda(ahora, cfg):
-    """Lunes a viernes, 10:30 inclusive hasta 17:30 exclusive, hora de Argentina."""
-    if ahora.weekday() >= 5:
-        return False
-    r = cfg.get("rueda") or {}
-    def mins(hhmm, defecto):
-        h, m = (hhmm or defecto).split(":")
-        return int(h) * 60 + int(m)
-    t = ahora.hour * 60 + ahora.minute
-    return mins(r.get("desde"), "10:30") <= t < mins(r.get("hasta"), "17:30")
-
-
-def refresh_segundos(ahora, cfg):
-    r = cfg.get("rueda") or {}
-    if en_rueda(ahora, cfg):
-        return int(r.get("refresh_seg", 900))
-    return int(r.get("refresh_resto_seg", 3600))
+def refresh_segundos(cfg):
+    """Siempre 15 minutos. El equipo no distingue rueda de noche."""
+    return int((cfg.get("rueda") or {}).get("refresh_seg", 900))
 
 
 def _png_valido(path):
@@ -94,7 +80,7 @@ def main(argv=None):
     if not url_img.startswith("https://"):
         sys.exit(f"image_url tiene que ser https absoluta, quedó {url_img}")
 
-    rate = refresh_segundos(ahora, cfg)
+    rate = refresh_segundos(cfg)
     setup = {"status": 200, "api_key": "precios", "friendly_id": "PRECIOS",
              "image_url": url_img, "message": "Pantalla de precios lista"}
     display = {"status": 0, "image_url": url_img, "filename": nombre, "refresh_rate": rate,
