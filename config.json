@@ -78,14 +78,14 @@
    "nasdaq": "KO"
   },
   {
-   "id": "MCD",
-   "nombre": "McDonald's",
+   "id": "PFE",
+   "nombre": "Pfizer",
    "grupo": "USA defensivas",
    "clase": "accion",
    "mercado": "US",
    "moneda": "USD",
-   "cnbc": "MCD",
-   "nasdaq": "MCD"
+   "cnbc": "PFE",
+   "nasdaq": "PFE"
   },
   {
    "id": "MELI",
@@ -118,24 +118,14 @@
    "nasdaq": "TSLA"
   },
   {
-   "id": "GGAL",
-   "nombre": "Galicia",
-   "grupo": "LATAM",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "GGAL",
-   "nasdaq": "GGAL"
-  },
-  {
-   "id": "PFE",
-   "nombre": "Pfizer",
+   "id": "MCD",
+   "nombre": "McDonald's",
    "grupo": "USA defensivas",
    "clase": "accion",
    "mercado": "US",
    "moneda": "USD",
-   "cnbc": "PFE",
-   "nasdaq": "PFE"
+   "cnbc": "MCD",
+   "nasdaq": "MCD"
   },
   {
    "id": "NU",
@@ -146,6 +136,16 @@
    "moneda": "USD",
    "cnbc": "NU",
    "nasdaq": "NU"
+  },
+  {
+   "id": "GGAL",
+   "nombre": "Galicia",
+   "grupo": "LATAM",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "GGAL",
+   "nasdaq": "GGAL"
   }
  ],
  "fx": [
