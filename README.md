@@ -23,7 +23,7 @@ El equipo hace `GET /api/setup` y `GET /api/display`, y baja el `image_url` que 
 
 Diseño `tablero_medio_b`: fondo blanco, texto negro, PNG de 1 bit, 800×480.
 
-Arriba, de izquierda a derecha: S&P 500, Nasdaq, Bitcoin, dólar MEP y dólar CCL. Abajo, en la misma grilla de siempre (dos filas de cinco), con precio, variación y minigráfico: MSFT, AMZN, TSLA, META y PFE; abajo MELI, NU, GGAL, MCD y KO. Abajo a la derecha, la fecha y la hora de Argentina. Si un dato viene atrasado, aparece «Con retraso»; si no hay ninguno fresco, «Sin conexión».
+Arriba, de izquierda a derecha: S&P 500, Nasdaq, Bitcoin, dólar MEP y dólar CCL. Abajo, en la misma grilla de siempre (dos filas de cinco), con precio, variación y minigráfico: AMZN, META, KO, MCD y MELI; abajo MSFT, TSLA, GGAL, PFE y NU. Abajo a la derecha, la fecha y la hora de Argentina. Si un dato viene atrasado, aparece «Con retraso»; si no hay ninguno fresco, «Sin conexión».
 
 La lista está en `config.json`. El campo `grupo` (Tecnológicas, LATAM, USA defensivas) solo ordena la lista; no se dibuja. Ahí no hay cantidades ni un ranking de la cartera. GGAL es el ADR de Grupo Financiero Galicia; KO es Coca-Cola.
 

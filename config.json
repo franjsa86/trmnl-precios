@@ -48,16 +48,6 @@
  ],
  "acciones": [
   {
-   "id": "MSFT",
-   "nombre": "Microsoft",
-   "grupo": "Tecnológicas",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "MSFT",
-   "nasdaq": "MSFT"
-  },
-  {
    "id": "AMZN",
    "nombre": "Amazon",
    "grupo": "Tecnológicas",
@@ -66,16 +56,6 @@
    "moneda": "USD",
    "cnbc": "AMZN",
    "nasdaq": "AMZN"
-  },
-  {
-   "id": "TSLA",
-   "nombre": "Tesla",
-   "grupo": "Tecnológicas",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "TSLA",
-   "nasdaq": "TSLA"
   },
   {
    "id": "META",
@@ -88,44 +68,14 @@
    "nasdaq": "META"
   },
   {
-   "id": "PFE",
-   "nombre": "Pfizer",
+   "id": "KO",
+   "nombre": "Coca-Cola",
    "grupo": "USA defensivas",
    "clase": "accion",
    "mercado": "US",
    "moneda": "USD",
-   "cnbc": "PFE",
-   "nasdaq": "PFE"
-  },
-  {
-   "id": "MELI",
-   "nombre": "MercadoLibre",
-   "grupo": "LATAM",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "MELI",
-   "nasdaq": "MELI"
-  },
-  {
-   "id": "NU",
-   "nombre": "Nu Holdings",
-   "grupo": "LATAM",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "NU",
-   "nasdaq": "NU"
-  },
-  {
-   "id": "GGAL",
-   "nombre": "Galicia",
-   "grupo": "LATAM",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "GGAL",
-   "nasdaq": "GGAL"
+   "cnbc": "KO",
+   "nasdaq": "KO"
   },
   {
    "id": "MCD",
@@ -138,14 +88,64 @@
    "nasdaq": "MCD"
   },
   {
-   "id": "KO",
-   "nombre": "Coca-Cola",
+   "id": "MELI",
+   "nombre": "MercadoLibre",
+   "grupo": "LATAM",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "MELI",
+   "nasdaq": "MELI"
+  },
+  {
+   "id": "MSFT",
+   "nombre": "Microsoft",
+   "grupo": "Tecnológicas",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "MSFT",
+   "nasdaq": "MSFT"
+  },
+  {
+   "id": "TSLA",
+   "nombre": "Tesla",
+   "grupo": "Tecnológicas",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "TSLA",
+   "nasdaq": "TSLA"
+  },
+  {
+   "id": "GGAL",
+   "nombre": "Galicia",
+   "grupo": "LATAM",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "GGAL",
+   "nasdaq": "GGAL"
+  },
+  {
+   "id": "PFE",
+   "nombre": "Pfizer",
    "grupo": "USA defensivas",
    "clase": "accion",
    "mercado": "US",
    "moneda": "USD",
-   "cnbc": "KO",
-   "nasdaq": "KO"
+   "cnbc": "PFE",
+   "nasdaq": "PFE"
+  },
+  {
+   "id": "NU",
+   "nombre": "Nu Holdings",
+   "grupo": "LATAM",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "NU",
+   "nasdaq": "NU"
   }
  ],
  "fx": [
