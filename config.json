@@ -88,6 +88,16 @@
    "nasdaq": "META"
   },
   {
+   "id": "PFE",
+   "nombre": "Pfizer",
+   "grupo": "USA defensivas",
+   "clase": "accion",
+   "mercado": "US",
+   "moneda": "USD",
+   "cnbc": "PFE",
+   "nasdaq": "PFE"
+  },
+  {
    "id": "MELI",
    "nombre": "MercadoLibre",
    "grupo": "LATAM",
@@ -136,16 +146,6 @@
    "moneda": "USD",
    "cnbc": "KO",
    "nasdaq": "KO"
-  },
-  {
-   "id": "PFE",
-   "nombre": "Pfizer",
-   "grupo": "USA defensivas",
-   "clase": "accion",
-   "mercado": "US",
-   "moneda": "USD",
-   "cnbc": "PFE",
-   "nasdaq": "PFE"
   }
  ],
  "fx": [
