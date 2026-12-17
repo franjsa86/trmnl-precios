@@ -88,14 +88,14 @@
    "nasdaq": "PFE"
   },
   {
-   "id": "MELI",
-   "nombre": "MercadoLibre",
+   "id": "GGAL",
+   "nombre": "Galicia",
    "grupo": "LATAM",
    "clase": "accion",
    "mercado": "US",
    "moneda": "USD",
-   "cnbc": "MELI",
-   "nasdaq": "MELI"
+   "cnbc": "GGAL",
+   "nasdaq": "GGAL"
   },
   {
    "id": "MSFT",
@@ -138,14 +138,14 @@
    "nasdaq": "NU"
   },
   {
-   "id": "GGAL",
-   "nombre": "Galicia",
+   "id": "MELI",
+   "nombre": "MercadoLibre",
    "grupo": "LATAM",
    "clase": "accion",
    "mercado": "US",
    "moneda": "USD",
-   "cnbc": "GGAL",
-   "nasdaq": "GGAL"
+   "cnbc": "MELI",
+   "nasdaq": "MELI"
   }
  ],
  "fx": [
