@@ -1,28 +1,88 @@
 # TRMNL Precios
 
-Pantalla de cotizaciones para un TRMNL 7.5" (Seeed OG DIY kit, 800×480). Muestra precios y variaciones, nada más: no hay montos ni cantidades de una cartera, ni acceso a cuentas.
+Pantalla de cotizaciones para un TRMNL 7.5" (Seeed OG DIY kit, 800×480, firmware 1.5.12). Muestra precios y variaciones, nada más: no hay montos ni cantidades de una cartera, ni acceso a cuentas, ni servicios pagos, ni la nube de TRMNL.
 
-## URL para el equipo
+## Cómo está armado
 
-En el portal del TRMNL, en **API server** (Advanced Settings → Server), pegá exactamente esto, sin barra al final y sin `/api`:
+Un script baja precios públicos, dibuja un PNG y deja dos JSON. GitHub Actions publica eso en GitHub Pages. El equipo no habla con un servidor propio: lee el sitio como si lo fuera.
+
+1. `fetch_data.py` baja las cotizaciones y arma `data.json` (y `cache.json`, el último dato bueno).
+2. `render.py` dibuja el estilo `tablero_medio_b`.
+3. `build_site.py` escribe el sitio:
+   - `api/setup` y `api/display`: JSON sin extensión. El firmware pide exactamente esas rutas y solo acepta HTTP 200. Un directorio con `index.html` haría que Pages responda 301, y el equipo no sigue esa redirección.
+   - `screens/tablero_medio_b-AAAAMMDD-HHMMSS.png`: un archivo nuevo en cada corrida, así el equipo la vuelve a bajar. `image_url` es una URL https absoluta.
+4. El workflow sube esa carpeta como artifact y la despliega en Pages. Las imágenes no se commitean.
+
+En el equipo, **API server** (Advanced Settings → Server), sin barra al final y sin `/api`:
 
 https://franjsa86.github.io/trmnl-precios
 
-El equipo pide `https://franjsa86.github.io/trmnl-precios/api/setup` y `.../api/display`, y baja la imagen que le devuelve `image_url`.
+El equipo hace `GET /api/setup` y `GET /api/display`, y baja el `image_url` que le devuelven. En `api/display` le pedimos que vuelva a los **900 segundos** (15 minutos), a toda hora.
 
 ## Qué se ve
 
-Arriba: S&P 500, Nasdaq, dólar MEP, dólar CCL y Bitcoin. Abajo, con minigráfico: MELI, MSFT, NU, AMZN, MCD, TSLA, PFE, PEP, DOW y GIS. A la derecha, abajo, la fecha y la hora de Argentina.
+Diseño `tablero_medio_b`: fondo blanco, texto negro, PNG de 1 bit, 800×480.
+
+Arriba, de izquierda a derecha: S&P 500, Nasdaq, dólar MEP, dólar CCL y Bitcoin. Abajo, en dos filas, con precio, variación y minigráfico: MELI, MSFT, NU, AMZN, MCD, TSLA, PFE, PEP, DOW y GIS. Abajo a la derecha, la fecha y la hora de Argentina. Si un dato viene atrasado, aparece «Con retraso»; si no hay ninguno fresco, «Sin conexión».
+
+La lista está en `config.json`. Ahí no hay cantidades ni un ranking de la cartera.
 
 ## Cada cuánto se actualiza
 
-GitHub Actions baja los precios y publica la pantalla. También corre cuando hay un cambio en `main`.
+El reloj es [cron-job.org](https://cron-job.org), no el schedule de GitHub. Desde el 16/12/2026 a las 21:36 (hora de Argentina) el job **TRMNL precios – GitHub dispatch** pega cada 15 minutos, las 24 horas, con zona `America/Argentina/Buenos_Aires`.
 
-- Lunes a viernes, de 10:30 a 17:30 (hora de Argentina): cada 15 minutos. El reloj de GitHub va unos minutos corrido para no caer justo en el cambio de hora. El equipo vuelve a preguntar a los 900 segundos.
-- El resto del tiempo, fines de semana incluidos: una vez por hora. El equipo vuelve a los 3600 segundos.
+| | |
+|---|---|
+| Método | `POST` |
+| URL | `https://api.github.com/repos/franjsa86/trmnl-precios/actions/workflows/precios.yml/dispatches` |
+| Cuerpo | `{"ref":"main"}` |
+| Headers | `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28` |
+| Respuesta esperada | **204** (sin cuerpo) |
 
-GitHub a veces corre el cron varios minutos tarde y alguna vez lo saltea. La primera consulta de la mañana puede tardar hasta una hora en enterarse de que ya es horario de rueda, porque el equipo duerme con el intervalo que le dijeron la vez anterior.
+El token es uno fine-grained, de nombre `cron-trmnl`, con permiso **Actions: Read and write**, solo sobre este repo, y vence el **16/12/2027**. No va en el repo ni en este README.
 
-Los precios salen de fuentes públicas, sin clave y sin suscripción: CNBC, Nasdaq, Yahoo, Binance, CoinGecko, DolarAPI, ArgentinaDatos y CriptoYa. No son APIs oficiales (salvo las del dólar) y pueden fallar, atrasarse o cambiar. Si una no responde, se prueba otra. Si ninguna da un dato fresco, queda el último que se pudo guardar, marcado con retraso.
+Además:
 
-La lista de tickers está en `config.json`.
+- Un push a `main` también publica (sirve cuando cambia el código).
+- GitHub tiene un cron de respaldo, una vez por hora en el minuto 8 (UTC, que en Argentina es el mismo minuto). Está corrido a propósito para no caer encima de un `*/15` (:00, :15, :30, :45). GitHub lo demora y a veces no lo corre: no es el reloj.
+- El día 1 de cada mes hay un commit vacío. Sin commits, GitHub apaga ese cron de respaldo a los 60 días. El disparo de cron-job.org no se apaga por inactividad; el commit vacío es solo para el respaldo.
+
+Las corridas van en cola (`concurrency` grupo `precios`, sin cancelar la que está en curso). Publicar no hace `git push`. El único push del workflow es el commit vacío mensual, con `git pull --rebase` y hasta 4 intentos, por si `main` se movió.
+
+## Renovar el token antes del 16/12/2027
+
+1. En GitHub: Settings → Developer settings → Personal access tokens → Fine-grained tokens. Creá uno nuevo, solo para `franjsa86/trmnl-precios`, con **Actions: Read and write**, y una fecha de vencimiento.
+2. En cron-job.org, editá el job **TRMNL precios – GitHub dispatch** y reemplazá el valor del header `Authorization`. El header queda `Bearer <el token nuevo>`.
+3. Apretá **Test**. Tiene que responder **204**.
+4. Borrá el token viejo cuando el nuevo ya disparó una corrida.
+5. No pegues el token en el repo, en un issue ni en un commit.
+
+## Cómo saber si está sano
+
+- En cron-job.org, el historial del job tiene que decir **204**.
+- En [Actions](https://github.com/franjsa86/trmnl-precios/actions), el workflow `precios-trmnl` tiene que tener corridas `workflow_dispatch` más o menos cada 15 minutos, en verde.
+- `https://franjsa86.github.io/trmnl-precios/api/display` responde 200, sin redirección, y el `image_url` cambia de nombre en cada corrida. La imagen es un PNG de 800×480 y 1 bit.
+
+Pages puede cachear `api/display` hasta 10 minutos (`Cache-Control: max-age=600`). El archivo de la imagen es nuevo en cada corrida, así que cuando el JSON se renueva el equipo baja la pantalla nueva.
+
+## Si algo falla
+
+- **401**: el header `Authorization` no está, el token se revocó o se venció.
+- **403**: el token no tiene Actions en escritura, es de otro repo, o Pages no está habilitado.
+- **422**: el cuerpo no es `{"ref":"main"}`, o `main` no existe. El workflow tiene que estar en la rama por defecto.
+- **Pages no cambia**: la corrida de Actions falló (mirá el log), el CDN todavía sirve el JSON viejo (esperá esos 10 minutos), o el equipo sigue con `refresh_rate` viejo y duerme una hora. Con el JSON actual vuelve cada 15 minutos.
+- **404 Site not found**: en el repo, Settings → Pages → Build and deployment → Source tiene que ser **GitHub Actions**.
+
+## Notebook de respaldo
+
+Si Pages no se puede usar, el mismo servidor corre en la notebook (Windows), en `C:\Users\Fran\trmnl-precios`, puerto **4567**, tarea programada **TRMNL Precios**.
+
+En el equipo, reemplazá el API server por esta URL, sin barra al final y sin `/api`:
+
+https://192.168.1.7:4567
+
+La notebook tiene que estar prendida y en la red de casa. Para volver a Pages, pegá de nuevo `https://franjsa86.github.io/trmnl-precios`.
+
+## De dónde salen los precios
+
+Fuentes públicas, sin clave: CNBC, Nasdaq, Yahoo, Binance, CoinGecko, DolarAPI, ArgentinaDatos y CriptoYa. No son APIs oficiales (salvo las del dólar) y pueden fallar, atrasarse o bloquear la IP de GitHub. Si una no responde, se prueba otra. Si ninguna da un dato fresco, queda el último guardado en `cache.json`, marcado con retraso. Binance a veces responde 451 según la IP; en ese caso Bitcoin sale de CoinGecko.
