@@ -180,45 +180,6 @@ def _mb_reloj(lz, x_fin_texto, y_centro):
     """Reloj de 12 px (círculo de 1 px con dos agujas), 8 px a la derecha del texto."""
     lz.reloj(x_fin_texto + 8 + 6, y_centro, 6)
 
-def _mb_grupos(acciones):
-    """Orden de aparición en la config. El rótulo es el campo grupo, editable ahí."""
-    orden, buckets = [], {}
-    for a in acciones:
-        g = (a.get("grupo") or "").strip()
-        if g not in buckets:
-            buckets[g] = []
-            orden.append(g)
-        buckets[g].append(a)
-    return [(g, buckets[g]) for g in orden]
-
-
-def _mb_rotulo(lz, x0, x1, y, texto):
-    """Rótulo corto del grupo y una regla fina hasta el margen."""
-    if not texto:
-        lz.hline(x0, x1, y + 5, grosor=1)
-        return
-    f = F("Inter-SemiBold", 12)
-    wl = lz.text((x0, y), texto, f, "lt", tracking=0.6)
-    lz.hline(x0 + wl + 10, x1, y + 5, grosor=1)
-
-
-def _mb_fila(lz, y, items):
-    n = len(items)
-    if n < 1:
-        return
-    M, gap = 25, 16
-    col = (W - 2 * M - gap * (n - 1)) / n
-    f_id, f_pct, f_px = F("Inter-SemiBold", 14), F("Inter-Medium", 13), F("InterDisplay-SemiBold", 24)
-    for i, a in enumerate(items):
-        x = M + i * (col + gap)
-        ancho = col - 2
-        wl = lz.text((x, y), a["id"], f_id, "lt", tracking=0.6)
-        if _min_stale(a): _mb_reloj(lz, x + wl, y + 6)
-        _mb_pct(lz, x + ancho, y, a, f_pct, "rt")
-        lz.text((x, y + 16), _min_precio(a), f_px, "lt")
-        _mb_spark(lz, (x, y + 40, x + ancho, y + 62), a.get("serie"), faltante=a.get("precio") is None)
-
-
 def _mb_pct(lz, x, y, a, font, anchor):
     if a.get("precio") is None: return          # sin precio ya hay un guion: no repetirlo en el %
     v = a.get("var_pct")
@@ -230,9 +191,9 @@ def _mb_pct(lz, x, y, a, font, anchor):
 def estilo_tablero_medio_b(data):
     lz = Lienzo(); lz.sin_suavizado = True
     M = 25
-    top = [buscar(data, "indices", "SPX"), buscar(data, "indices", "NDX"), buscar(data, "fx", "MEP"),
-           buscar(data, "fx", "CCL"), buscar(data, "indices", "BTC")]
-    # --- fila A (y 24-176): índices | dólar (MEP, CCL) | BTC
+    top = [buscar(data, "indices", "SPX"), buscar(data, "indices", "NDX"), buscar(data, "indices", "BTC"),
+           buscar(data, "fx", "MEP"), buscar(data, "fx", "CCL")]
+    # --- fila A (y 24-176): mismas columnas y reglas; Bitcoin en el medio
     lz.vline(313, 24, 176); lz.vline(613, 24, 176)
     f_lbl = F("Inter-SemiBold", 13)
     for i, a in enumerate(top):
@@ -243,15 +204,16 @@ def estilo_tablero_medio_b(data):
         _mb_pct(lz, x, 88, a, F("Inter-Medium", 17), "lt")
         _mb_spark(lz, (x, 114, x + MB_ANCHO, 172), a.get("serie"), faltante=a.get("precio") is None)
     lz.hline(M, W - M, 188, grosor=2)           # regla de 2 px (y 188-189), dentro de los márgenes
-    # --- acciones agrupadas (el rótulo sale de config, campo grupo)
-    acc = list(data.get("acciones") or [])
-    grupos = _mb_grupos(acc)
-    y0, y1 = 200, 448
-    alto = (y1 - y0) / max(1, len(grupos))
-    for gi, (nombre, items) in enumerate(grupos):
-        y = y0 + gi * alto
-        _mb_rotulo(lz, M, W - M, y, nombre)
-        _mb_fila(lz, y + 16, items)
+    # --- filas B y C (y 204 y 332). grupo queda en los datos y no se dibuja.
+    acc = data.get("acciones", [])[:10]
+    for i, a in enumerate(acc):
+        r, c = divmod(i, 5)
+        x = MB_COLS[c]; y = (204, 332)[min(r, 1)]
+        wl = lz.text((x, y), a["id"], F("Inter-SemiBold", 15), "lt", tracking=0.8)
+        if _min_stale(a): _mb_reloj(lz, x + wl, y + 6)
+        _mb_pct(lz, x + MB_ANCHO, y, a, F("Inter-Medium", 15), "rt")
+        lz.text((x, y + 22), _min_precio(a), F("InterDisplay-SemiBold", 28), "lt")
+        _mb_spark(lz, (x, y + 68, x + MB_ANCHO, y + 108), a.get("serie"), faltante=a.get("precio") is None)
     # --- pie: "Con retraso: ..." a la izquierda si hay datos viejos; fecha y hora chicas a la derecha
     f_pie = F("Inter-Medium", 12)
     n = ahora_data(data)
