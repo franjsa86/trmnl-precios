@@ -1,31 +1,25 @@
-# Baja precios públicos, dibuja la pantalla y la publica en GitHub Pages..
-# El cron de GitHub está en UTC. Argentina es UTC-3 todo el año.
-# GitHub puede demorar o saltear una corrida, sobre todo en el cambio de hora.
-# 2026-12-16: un push que toca este archivo vuelve a registrar los cron (en un repo nuevo no arrancan solos).
+# Baja precios públicos, dibuja la pantalla y la publica en GitHub Pages.
+# El reloj de verdad es cron-job.org, que hace workflow_dispatch cada 15 minutos.
+# El schedule de acá es solo un respaldo: GitHub lo demora y a veces no lo corre.
 name: precios-trmnl
 
 on:
+  workflow_dispatch: {}
   push:
     branches: [main]
   schedule:
-    # Lun–vie 10:30–17:30 ART (13:30–20:30 UTC), cada 15 min, corrido 7 min
-    # para no caer justo en el :00 (ahí GitHub se congestiona).
-    - cron: "37,52 13 * * 1-5"          # 10:37 y 10:52 ART
-    - cron: "7,22,37,52 14-19 * * 1-5"  # 11:07–16:52 ART
-    - cron: "7,22,37 20 * * 1-5"        # 17:07, 17:22 y 17:37 ART (el de las 17:37 ya pide 3600 s)
-    # El resto: una vez por hora, minuto 7. Fin de semana incluido.
-    - cron: "7 0-13,21-23 * * 1-5"
-    - cron: "7 * * * 0,6"
-    # Commit vacío el día 1: sin commits GitHub apaga los cron a los 60 días.
-    # Publicar por artifact no cuenta como actividad del repo.
+    # Respaldo, una vez por hora. Minuto 8 para no pisar un */15 (:00, :15, :30, :45).
+    - cron: "8 * * * *"
+    # El 1 de cada mes: un commit vacío. Sin commits, GitHub apaga este schedule a los 60 días.
+    # El dispatch por API no se apaga por inactividad; esto solo mantiene el respaldo.
     - cron: "11 12 1 * *"
-  workflow_dispatch: {}
 
 permissions:
   contents: write
   pages: write
   id-token: write
 
+# En cola, sin cancelar: un deploy a medias o un push cortado deja la pantalla vieja.
 concurrency:
   group: precios
   cancel-in-progress: false
@@ -70,8 +64,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
+        with:
+          fetch-depth: 0
+      - name: Commit vacío y push con reintentos
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --allow-empty -m "mantenimiento mensual: mantener activo el cron"
-          git push
+          git commit --allow-empty -m "mantenimiento mensual: mantener activo el cron de respaldo"
+          for i in 1 2 3 4; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "push rechazado, reintento $i"
+            sleep $((5 * i))
+          done
+          exit 1
