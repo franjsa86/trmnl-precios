@@ -142,9 +142,10 @@ def _min_precio(a, dolar=False):
 
 def _min_dolar(a): return a.get("id") in ("MEP", "CCL", "OFI")
 
-# ---- MEDIO B (spec de revisión): grilla x = 25 + 150·k, contenido útil 130 px; sin encabezado, fecha chica al pie
-MB_COLS = (25, 175, 325, 475, 625)
-MB_ANCHO = 130
+# ---- MEDIO B: cinco columnas iguales, centradas, mismo margen a izquierda y derecha
+MB_M, MB_C, MB_G = 16, 144, 12
+MB_COLS = tuple(MB_M + i * (MB_C + MB_G) for i in range(5))
+MB_ANCHO = MB_C
 
 def _mb_etiqueta_top(a, i):
     return a["nombre"].upper() if i < 2 else {"MEP": "MEP", "CCL": "CCL", "BTC": "BTC"}[a["id"]]
@@ -159,65 +160,115 @@ def _mb_punteada(lz, x0, x1, y):
         lz.d.rectangle([x, y, min(x + 1, int(x1)), y], fill=0)
         x += 4
 
+def _mb_trazo(lz, pts, grosor=2):
+    """Trazo de píxeles enteros, sin suavizado."""
+    def plot(x, y):
+        for k in range(grosor):
+            lz.d.point((x, y + k), fill=0)
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        x0, y0, x1, y1 = int(x0), int(y0), int(x1), int(y1)
+        dx, dy = abs(x1 - x0), abs(y1 - y0)
+        sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
+        err = dx - dy
+        while True:
+            plot(x0, y0)
+            if x0 == x1 and y0 == y1:
+                break
+            e2 = 2 * err
+            if e2 > -dy:
+                err -= dy
+                x0 += sx
+            if e2 < dx:
+                err += dx
+                y0 += sy
+
+def _mb_disco(lz, cx, cy, r=2):
+    cx, cy, r = int(round(cx)), int(round(cy)), int(r)
+    for y in range(-r, r + 1):
+        for x in range(-r, r + 1):
+            if x * x + y * y <= r * r + r:
+                lz.d.point((cx + x, cy + y), fill=0)
+
 def _mb_spark(lz, box, serie, faltante=False):
-    """Minigráfico trazo 2 px, normalizado min-max, padding 3 px, punto lleno de 7 px en el último valor.
-    Sin historial o dato faltante: línea punteada a media altura de la zona."""
-    x0, y0, x1, y1 = box
+    """30 días, trazo de 2 px y línea punteada en el primer precio del período."""
+    x0, y0, x1, y1 = (int(round(v)) for v in box)
     s = [v for v in (serie or []) if v is not None]
     if faltante or len(s) < 2:
         _mb_punteada(lz, x0, x1, int(round((y0 + y1) / 2))); return
-    pad = 3
+    pad = 4
     xa, ya, xb, yb = x0 + pad, y0 + pad, x1 - pad, y1 - pad
     lo, hi = min(s), max(s)
     if hi - lo < 1e-12: hi = lo + 1
+    def yy(v): return int(round(yb - (yb - ya) * (v - lo) / (hi - lo)))
     n = len(s)
-    pts = [(round(xa + (xb - xa) * i / (n - 1)), round(yb - (yb - ya) * (v - lo) / (hi - lo))) for i, v in enumerate(s)]
-    lz.d.line(pts, fill=0, width=2, joint="curve")
-    px, py = pts[-1]; r = 3
-    lz.d.ellipse([px - r, py - r, px + r, py + r], fill=0)
+    pts = [(int(round(xa + (xb - xa) * i / (n - 1))), yy(v)) for i, v in enumerate(s)]
+    _mb_punteada(lz, xa, xb, yy(s[0]))
+    _mb_trazo(lz, pts, 2)
+    _mb_disco(lz, pts[-1][0], pts[-1][1], 2)
 
 def _mb_reloj(lz, x_fin_texto, y_centro):
     """Reloj de 12 px (círculo de 1 px con dos agujas), 8 px a la derecha del texto."""
     lz.reloj(x_fin_texto + 8 + 6, y_centro, 6)
 
 def _mb_pct(lz, x, y, a, font, anchor):
-    if a.get("precio") is None: return          # sin precio ya hay un guion: no repetirlo en el %
+    """▲ o ▼ y el valor. Desde 3% (suba o baja), pastilla negra con texto blanco."""
+    if a.get("precio") is None: return
     v = a.get("var_pct")
     if v is None:
-        lz.text((x, y), "—", font, anchor); return
-    s = pct(abs(v), 2, signo=False)
-    lz.text((x, y), pct(v, 2, signo=True) if abs(v) >= 0.005 else s, font, anchor)
+        lz.text((int(x), int(y)), "—", font, anchor); return
+    num = miles(abs(v), 2) + "%"
+    flecha = "▲" if v > 0 else ("▼" if v < 0 else "")
+    if abs(v) < 0.005: flecha = ""
+    gap = 3 if flecha else 0
+    fw = lz.w(flecha, font) if flecha else 0
+    total = fw + gap + lz.w(num, font)
+    fuerte = abs(v) >= 3
+    pad = 3 if fuerte else 0
+    x = int(round(x)); y = int(round(y))
+    left = x - int(round(total)) if anchor.startswith("r") else x
+    if fuerte:
+        lz.d.rectangle([left - pad, y - 2, left + int(round(total)) + pad - 1, y + font.size + 2], fill=0)
+    cx = left
+    if flecha:
+        lz.text((cx, y), flecha, font, "lt", claro=fuerte)
+        cx += fw + gap
+    lz.text((cx, y), num, font, "lt", claro=fuerte)
 
 def estilo_tablero_medio_b(data):
     lz = Lienzo(); lz.sin_suavizado = True
-    M = 25
+    M = MB_M
+    der = W - M - 1
     top = [buscar(data, "indices", "SPX"), buscar(data, "indices", "NDX"), buscar(data, "indices", "BTC"),
            buscar(data, "fx", "MEP"), buscar(data, "fx", "CCL")]
-    # --- fila A (y 24-176): divisorias entre Nasdaq|BTC y BTC|MEP (MEP y CCL juntos)
-    lz.vline(313, 24, 176); lz.vline(463, 24, 176)
+    # Divisorias en el medio del hueco, a ambos lados de BTC. MEP y CCL quedan juntos.
+    lz.vline(MB_COLS[1] + MB_C + MB_G // 2, 16, 165)
+    lz.vline(MB_COLS[2] + MB_C + MB_G // 2, 16, 165)
     f_lbl = F("Inter-SemiBold", 13)
+    f_top_px = F("InterDisplay-SemiBold", 30)
+    f_top_pct = F("Inter-Medium", 16)
     for i, a in enumerate(top):
         x = MB_COLS[i]
-        wl = lz.text((x, 24), _mb_etiqueta_top(a, i), f_lbl, "lt", tracking=1.2)
-        if _min_stale(a): _mb_reloj(lz, x + wl, 24 + 5)
-        lz.text((x, 46), _min_precio(a, _min_dolar(a)), F("InterDisplay-SemiBold", 30), "lt")
-        _mb_pct(lz, x, 88, a, F("Inter-Medium", 17), "lt")
-        _mb_spark(lz, (x, 114, x + MB_ANCHO, 172), a.get("serie"), faltante=a.get("precio") is None)
-    lz.hline(M, W - M, 188, grosor=2)           # regla de 2 px (y 188-189), dentro de los márgenes
-    # --- filas B y C (y 204 y 332). grupo queda en los datos y no se dibuja.
+        wl = lz.text((x, 16), _mb_etiqueta_top(a, i), f_lbl, "lt", tracking=1.0)
+        if _min_stale(a): _mb_reloj(lz, x + wl, 22)
+        lz.text((x, 36), _min_precio(a, _min_dolar(a)), f_top_px, "lt")
+        _mb_pct(lz, x, 74, a, f_top_pct, "lt")
+        _mb_spark(lz, (x, 100, x + MB_C - 1, 160), a.get("serie"), faltante=a.get("precio") is None)
+    lz.hline(M, der, 172, grosor=2)
+    # Dos filas de cinco. El campo grupo no se dibuja.
     acc = data.get("acciones", [])[:10]
+    f_id, f_acc_pct, f_acc_px = F("Inter-SemiBold", 15), F("Inter-Medium", 14), F("InterDisplay-SemiBold", 26)
     for i, a in enumerate(acc):
         r, c = divmod(i, 5)
-        x = MB_COLS[c]; y = (204, 332)[min(r, 1)]
-        wl = lz.text((x, y), a["id"], F("Inter-SemiBold", 15), "lt", tracking=0.8)
+        x = MB_COLS[c]; y = (188, 328)[min(r, 1)]
+        wl = lz.text((x, y), a["id"], f_id, "lt", tracking=0.4)
         if _min_stale(a): _mb_reloj(lz, x + wl, y + 6)
-        _mb_pct(lz, x + MB_ANCHO, y, a, F("Inter-Medium", 15), "rt")
-        lz.text((x, y + 22), _min_precio(a), F("InterDisplay-SemiBold", 28), "lt")
-        _mb_spark(lz, (x, y + 68, x + MB_ANCHO, y + 108), a.get("serie"), faltante=a.get("precio") is None)
+        _mb_pct(lz, x + MB_C - 1, y, a, f_acc_pct, "rt")
+        lz.text((x, y + 22), _min_precio(a), f_acc_px, "lt")
+        _mb_spark(lz, (x, y + 54, x + MB_C - 1, y + 108), a.get("serie"), faltante=a.get("precio") is None)
     # --- pie: "Con retraso: ..." a la izquierda si hay datos viejos; fecha y hora chicas a la derecha
     f_pie = F("Inter-Medium", 12)
     n = ahora_data(data)
-    lz.text((755, 456), f"{n:%d/%m} · {n:%H:%M}", f_pie, "rt")
+    lz.text((der, 460), f"{n:%d/%m} · {n:%H:%M}", f_pie, "rt")
     visibles = ["SPX", "NDX", "MEP", "CCL", "BTC"] + [a["id"] for a in acc]
     orden = {k: j for j, k in enumerate(visibles)}
     viejos_v = [a for a in viejos(data) if a.get("id") in orden and a.get("precio") is not None]
@@ -225,11 +276,11 @@ def estilo_tablero_medio_b(data):
     mostrados = top + acc
     sin_conexion = bool(mostrados) and all(a.get("stale") or a.get("precio") is None for a in mostrados)
     if sin_conexion:
-        lz.text((M, 456), "Sin conexión", f_pie, "lt")
+        lz.text((M, 460), "Sin conexión", f_pie, "lt")
     elif len(viejos_v) > 5:
-        lz.text((M, 456), f"Con retraso: {len(viejos_v)} datos", f_pie, "lt")
+        lz.text((M, 460), f"Con retraso: {len(viejos_v)} datos", f_pie, "lt")
     elif viejos_v:
-        lz.text((M, 456), "Con retraso: " + ", ".join(_mb_nombre_pie(a) for a in viejos_v), f_pie, "lt")
+        lz.text((M, 460), "Con retraso: " + ", ".join(_mb_nombre_pie(a) for a in viejos_v), f_pie, "lt")
     return lz.im
 
 def a_1bit(im):
