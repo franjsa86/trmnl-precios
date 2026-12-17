@@ -193,8 +193,8 @@ def estilo_tablero_medio_b(data):
     M = 25
     top = [buscar(data, "indices", "SPX"), buscar(data, "indices", "NDX"), buscar(data, "indices", "BTC"),
            buscar(data, "fx", "MEP"), buscar(data, "fx", "CCL")]
-    # --- fila A (y 24-176): mismas columnas y reglas; Bitcoin en el medio
-    lz.vline(313, 24, 176); lz.vline(613, 24, 176)
+    # --- fila A (y 24-176): divisorias entre Nasdaq|BTC y BTC|MEP (MEP y CCL juntos)
+    lz.vline(313, 24, 176); lz.vline(463, 24, 176)
     f_lbl = F("Inter-SemiBold", 13)
     for i, a in enumerate(top):
         x = MB_COLS[i]
