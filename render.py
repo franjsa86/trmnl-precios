@@ -265,7 +265,8 @@ def estilo_tablero_medio_b(data):
         _mb_pct(lz, x + MB_C - 1, y, a, f_acc_pct, "rt")
         lz.text((x, y + 22), _min_precio(a), f_acc_px, "lt")
         _mb_spark(lz, (x, y + 54, x + MB_C - 1, y + 108), a.get("serie"), faltante=a.get("precio") is None)
-    # --- pie: "Con retraso: ..." a la izquierda si hay datos viejos; fecha y hora chicas a la derecha
+    # --- pie: leyenda de plazos a la izquierda, misma línea que la fecha y hora.
+    # Un aviso de estado ("Sin conexión" / "Con retraso") la reemplaza: nunca se superponen.
     f_pie = F("Inter-Medium", 12)
     n = ahora_data(data)
     lz.text((der, 460), f"{n:%d/%m} · {n:%H:%M}", f_pie, "rt")
@@ -276,11 +277,14 @@ def estilo_tablero_medio_b(data):
     mostrados = top + acc
     sin_conexion = bool(mostrados) and all(a.get("stale") or a.get("precio") is None for a in mostrados)
     if sin_conexion:
-        lz.text((M, 460), "Sin conexión", f_pie, "lt")
+        pie_izq = "Sin conexión"
     elif len(viejos_v) > 5:
-        lz.text((M, 460), f"Con retraso: {len(viejos_v)} datos", f_pie, "lt")
+        pie_izq = f"Con retraso: {len(viejos_v)} datos"
     elif viejos_v:
-        lz.text((M, 460), "Con retraso: " + ", ".join(_mb_nombre_pie(a) for a in viejos_v), f_pie, "lt")
+        pie_izq = "Con retraso: " + ", ".join(_mb_nombre_pie(a) for a in viejos_v)
+    else:
+        pie_izq = "Gráficos: 30 ruedas · BTC: 30 días"
+    lz.text((M, 460), pie_izq, f_pie, "lt")
     return lz.im
 
 def a_1bit(im):
