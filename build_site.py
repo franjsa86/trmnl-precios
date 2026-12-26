@@ -9,6 +9,8 @@ con index.html: GitHub Pages redirige /api/setup -> /api/setup/ con 301.
 El cuerpo se parsea como JSON sin mirar el Content-Type. La imagen se
 reconoce por los primeros bytes (PNG), no por el tipo MIME, y tiene que
 ser una URL https absoluta. El equipo la vuelve a bajar solo si cambia filename.
+Además de la PNG base se escriben cinco variantes con batería (_bat4/_bat3/_bat2/_bat1/_charge).
+El JSON de Pages sigue apuntando a la imagen base, sin indicador.
 
   python3 build_site.py --base-url https://USUARIO.github.io/REPO --data data.json --site sitio
 """
@@ -69,13 +71,14 @@ def main(argv=None):
     os.makedirs(os.path.join(a.site, "api"))
     os.makedirs(os.path.join(a.site, "screens"))
 
-    ruta = os.path.join(a.site, "screens", nombre)
-    peso, _im = render.png_a_archivo(ruta, data)
-    ok, motivo = _png_valido(ruta)
-    if not ok:
-        sys.exit(f"PNG inválido: {motivo}")
-    if peso > MAX_BYTES:
-        sys.exit(f"La imagen pesa {peso} bytes; el firmware sin PSRAM acepta hasta {MAX_BYTES}.")
+    escritos = render.png_variantes(os.path.join(a.site, "screens"), nombre, data)
+    ruta, peso, _im = escritos[None]
+    for var, (ruta_v, peso_v, _im_v) in escritos.items():
+        ok, motivo = _png_valido(ruta_v)
+        if not ok:
+            sys.exit(f"PNG inválido ({var or 'base'}): {motivo}")
+        if peso_v > MAX_BYTES:
+            sys.exit(f"La imagen {os.path.basename(ruta_v)} pesa {peso_v} bytes; el firmware sin PSRAM acepta hasta {MAX_BYTES}.")
     url_img = f"{base}/screens/{nombre}"
     if not url_img.startswith("https://"):
         sys.exit(f"image_url tiene que ser https absoluta, quedó {url_img}")
@@ -100,8 +103,16 @@ img{{border:14px solid #222;border-radius:8px;image-rendering:pixelated;max-widt
 <p>Generado {ahora:%d/%m/%Y %H:%M} ART · tablero_medio_b · PNG 1 bit · el equipo vuelve en {rate // 60} min</p>
 <img src="screens/{nombre}" width="800" height="480" alt="pantalla de precios">
 <p><a href="api/display">api/display</a> · <a href="api/setup">api/setup</a></p>
+<p>Variantes de batería (las elige el Worker según el voltaje del equipo):
+<a href="screens/{nombre[:-4]}_bat4.png">bat4</a> ·
+<a href="screens/{nombre[:-4]}_bat3.png">bat3</a> ·
+<a href="screens/{nombre[:-4]}_bat2.png">bat2</a> ·
+<a href="screens/{nombre[:-4]}_bat1.png">bat1</a> ·
+<a href="screens/{nombre[:-4]}_charge.png">charge</a></p>
 """)
+    vars_txt = ", ".join(f"{v}={escritos[v][1]}b" for v in render.VARIANTES_BATERIA)
     print(f"ok {nombre} ({peso} bytes) refresh {rate}s; viejos={viejos or 'ninguno'}; sin_datos={faltan or 'ninguno'}")
+    print(f"variantes {vars_txt}")
     print(f"image_url {url_img}")
     return 0
 

@@ -1,0 +1,19 @@
+# Cloudflare Worker gratuito delante de GitHub Pages.
+# Docs: worker/README.md
+name = "trmnl-precios"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ORIGEN_PAGES = "https://franjsa86.github.io/trmnl-precios"
+
+# Opcional: KV para avisar por Telegram solo al entrar en bat1.
+# 1. npx wrangler kv namespace create ESTADO
+# 2. pegá el id abajo y descomentá el bloque
+# [[kv_namespaces]]
+# binding = "ESTADO"
+# id = "PEGAR_ID_DEL_NAMESPACE"
+
+# Secretos opcionales (no van en este archivo):
+#   npx wrangler secret put TELEGRAM_BOT_TOKEN
+#   npx wrangler secret put TELEGRAM_CHAT_ID

@@ -51,6 +51,7 @@ jobs:
         env:
           PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
           TZ: America/Argentina/Buenos_Aires
+        # Una sola bajada de precios: build_site dibuja la base y estampa las 5 variantes de batería.
         run: python build_site.py --data data.json --site sitio
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
