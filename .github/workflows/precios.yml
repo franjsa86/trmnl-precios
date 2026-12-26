@@ -1,5 +1,5 @@
 # Baja precios públicos, dibuja la pantalla y la publica en GitHub Pages.
-# El reloj de verdad es cron-job.org, que hace workflow_dispatch cada 15 minutos.
+# El reloj de 15 minutos es el Cron Trigger del Worker de Cloudflare, que hace workflow_dispatch.
 # El schedule de acá es solo un respaldo: GitHub lo demora y a veces no lo corre.
 name: precios-trmnl
 
@@ -11,7 +11,7 @@ on:
     # Respaldo, una vez por hora. Minuto 8 para no pisar un */15 (:00, :15, :30, :45).
     - cron: "8 * * * *"
     # El 1 de cada mes: un commit vacío. Sin commits, GitHub apaga este schedule a los 60 días.
-    # El dispatch por API no se apaga por inactividad; esto solo mantiene el respaldo.
+    # El dispatch por API del Worker no se apaga por inactividad; esto solo mantiene el respaldo.
     - cron: "11 12 1 * *"
 
 permissions:

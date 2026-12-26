@@ -7,7 +7,29 @@ import worker, {
   conSufijo,
   reescribirDisplay,
   esVerdadero,
+  urlDispatchGithub,
 } from "./index.js";
+
+function headerDe(headers, nombre) {
+  if (!headers) return null;
+  if (typeof headers.get === "function") return headers.get(nombre);
+  const key = Object.keys(headers).find((k) => k.toLowerCase() === nombre.toLowerCase());
+  return key ? headers[key] : null;
+}
+
+function espiarConsola() {
+  const lineas = [];
+  const original = console.log;
+  console.log = (...args) => {
+    lineas.push(args.map(String).join(" "));
+  };
+  return {
+    lineas,
+    restaurar() {
+      console.log = original;
+    },
+  };
+}
 
 describe("voltaje → porcentaje", () => {
   it("usa (v - 3.0) / 0.012 y acota 0–100", () => {
@@ -137,6 +159,102 @@ describe("handler /api/display", () => {
       const req = new Request("https://example.workers.dev/api/display");
       const body = await (await worker.fetch(req, {}, {})).json();
       assert.equal(body.filename, "tablero_medio_b-20261226-103000.png");
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+});
+
+describe("cron scheduled → GitHub dispatch", () => {
+  it("sin GITHUB_TOKEN avisa y no llama a GitHub", async () => {
+    const original = globalThis.fetch;
+    let llamadas = 0;
+    globalThis.fetch = async () => {
+      llamadas += 1;
+      return new Response(null, { status: 204 });
+    };
+    const consola = espiarConsola();
+    try {
+      await worker.scheduled({ cron: "*/15 * * * *" }, {}, {});
+      assert.equal(llamadas, 0);
+      assert.match(consola.lineas.join("\n"), /GITHUB_TOKEN/);
+    } finally {
+      globalThis.fetch = original;
+      consola.restaurar();
+    }
+  });
+
+  it("con token dispara workflow_dispatch y verifica URL, headers y body", async () => {
+    const original = globalThis.fetch;
+    let visto = null;
+    globalThis.fetch = async (url, init) => {
+      visto = { url: String(url), init };
+      return new Response(null, { status: 204 });
+    };
+    try {
+      await worker.scheduled(
+        { cron: "*/15 * * * *" },
+        { GITHUB_TOKEN: "token-de-prueba" },
+        {},
+      );
+      assert.equal(
+        visto.url,
+        "https://api.github.com/repos/franjsa86/trmnl-precios/actions/workflows/precios.yml/dispatches",
+      );
+      assert.equal(visto.init.method, "POST");
+      assert.equal(visto.init.body, JSON.stringify({ ref: "main" }));
+      assert.equal(headerDe(visto.init.headers, "Accept"), "application/vnd.github+json");
+      assert.equal(headerDe(visto.init.headers, "X-GitHub-Api-Version"), "2022-11-28");
+      assert.equal(headerDe(visto.init.headers, "User-Agent"), "trmnl-precios-worker");
+      assert.equal(headerDe(visto.init.headers, "Authorization"), "Bearer token-de-prueba");
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it("si GitHub responde error, loguea status y cuerpo", async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ message: "Bad credentials" }), {
+        status: 401,
+        headers: { "content-type": "application/json" },
+      });
+    const consola = espiarConsola();
+    try {
+      await worker.scheduled(
+        { cron: "*/15 * * * *" },
+        { GITHUB_TOKEN: "token-vencido" },
+        {},
+      );
+      const texto = consola.lineas.join("\n");
+      assert.match(texto, /401/);
+      assert.match(texto, /Bad credentials/);
+    } finally {
+      globalThis.fetch = original;
+      consola.restaurar();
+    }
+  });
+
+  it("respeta GITHUB_REPO, GITHUB_WORKFLOW y GITHUB_REF", async () => {
+    const env = {
+      GITHUB_REPO: "otro/repo",
+      GITHUB_WORKFLOW: "otro.yml",
+      GITHUB_REF: "dev",
+    };
+    assert.equal(
+      urlDispatchGithub(env),
+      "https://api.github.com/repos/otro/repo/actions/workflows/otro.yml/dispatches",
+    );
+    const original = globalThis.fetch;
+    let visto = null;
+    globalThis.fetch = async (url, init) => {
+      visto = { url: String(url), init };
+      return new Response(null, { status: 204 });
+    };
+    try {
+      await worker.scheduled({ cron: "*/15 * * * *" }, { ...env, GITHUB_TOKEN: "t" }, {});
+      assert.equal(visto.url, "https://api.github.com/repos/otro/repo/actions/workflows/otro.yml/dispatches");
+      assert.equal(visto.init.body, JSON.stringify({ ref: "dev" }));
     } finally {
       globalThis.fetch = original;
     }
