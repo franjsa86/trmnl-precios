@@ -6,6 +6,11 @@
  */
 
 export const ORIGEN_PAGES_DEFAULT = "https://franjsa86.github.io/trmnl-precios";
+export const GITHUB_REPO_DEFAULT = "franjsa86/trmnl-precios";
+export const GITHUB_WORKFLOW_DEFAULT = "precios.yml";
+export const GITHUB_REF_DEFAULT = "main";
+export const GITHUB_API_VERSION = "2022-11-28";
+export const GITHUB_USER_AGENT = "trmnl-precios-worker";
 
 // --- calibración (ajustar con logs de Battery-Voltage del equipo) ---
 export const VOLT_VACIO = 3.0;       // 0 %
@@ -115,6 +120,52 @@ function destinoPages(request, env) {
   return origenPages(env) + url.pathname + url.search;
 }
 
+function textoEnv(env, clave, fallback) {
+  const valor = env && env[clave];
+  if (valor == null) return fallback;
+  const texto = String(valor).trim();
+  return texto || fallback;
+}
+
+export function urlDispatchGithub(env) {
+  const repo = textoEnv(env, "GITHUB_REPO", GITHUB_REPO_DEFAULT).replace(/^\/+|\/+$/g, "");
+  const workflow = textoEnv(env, "GITHUB_WORKFLOW", GITHUB_WORKFLOW_DEFAULT);
+  return `https://api.github.com/repos/${repo}/actions/workflows/${encodeURIComponent(workflow)}/dispatches`;
+}
+
+export async function dispararWorkflowGithub(env) {
+  const token = env && env.GITHUB_TOKEN;
+  if (token == null || String(token).trim() === "") {
+    console.log("Aviso: falta el secreto GITHUB_TOKEN; el cron no dispara el workflow de GitHub Actions.");
+    return { ok: false, motivo: "sin-token" };
+  }
+  const ref = textoEnv(env, "GITHUB_REF", GITHUB_REF_DEFAULT);
+  const url = urlDispatchGithub(env);
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${String(token).trim()}`,
+      "Content-Type": "application/json",
+      "User-Agent": GITHUB_USER_AGENT,
+      "X-GitHub-Api-Version": GITHUB_API_VERSION,
+    },
+    body: JSON.stringify({ ref }),
+  });
+  if (resp.status === 204 || (resp.status >= 200 && resp.status < 300)) {
+    console.log("GitHub dispatch ok: status=%s url=%s ref=%s", resp.status, url, ref);
+    return { ok: true, status: resp.status };
+  }
+  let cuerpo = "";
+  try {
+    cuerpo = await resp.text();
+  } catch (e) {
+    cuerpo = String(e);
+  }
+  console.log("GitHub dispatch error: status=%s cuerpo=%s", resp.status, cuerpo);
+  return { ok: false, status: resp.status, cuerpo };
+}
+
 async function avisarTelegram(env, texto) {
   const token = env && env.TELEGRAM_BOT_TOKEN;
   const chat = env && env.TELEGRAM_CHAT_ID;
@@ -213,5 +264,9 @@ export default {
       body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
       redirect: "manual",
     });
+  },
+
+  async scheduled(controller, env, ctx) {
+    await dispararWorkflowGithub(env);
   },
 };

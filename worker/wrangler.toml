@@ -4,8 +4,18 @@ name = "trmnl-precios"
 main = "index.js"
 compatibility_date = "2026-12-01"
 
+[triggers]
+crons = ["*/15 * * * *"]
+
 [vars]
 ORIGEN_PAGES = "https://franjsa86.github.io/trmnl-precios"
+GITHUB_REPO = "franjsa86/trmnl-precios"
+GITHUB_WORKFLOW = "precios.yml"
+GITHUB_REF = "main"
+
+# Secreto obligatorio para el cron (no va en este archivo):
+#   npx wrangler secret put GITHUB_TOKEN
+# Token fine-grained, solo este repo, permiso Actions: Read and write.
 
 # Opcional: KV para avisar por Telegram solo al entrar en bat1.
 # 1. npx wrangler kv namespace create ESTADO
