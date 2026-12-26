@@ -287,6 +287,114 @@ def estilo_tablero_medio_b(data):
     lz.text((M, 460), pie_izq, f_pie, "lt")
     return lz.im
 
+# Bolita de batería: 15 px de diámetro, centrada en x=400, arriba en y=458
+# (alineada con el texto del pie). Sin contorno: lo vacío queda blanco.
+# Bitmaps 15×15 sacados de la referencia aprobada (1 bit, sin suavizado).
+BAT_LEFT, BAT_TOP, BAT_CX = 393, 458, 400
+BATERIAS = {
+    "bat4": (  # ≥75%: disco completo (4/4)
+        ".....#####.....",
+        "...#########...",
+        "..###########..",
+        ".#############.",
+        ".#############.",
+        "###############",
+        "###############",
+        "###############",
+        "###############",
+        "###############",
+        ".#############.",
+        ".#############.",
+        "..###########..",
+        "...#########...",
+        ".....#####.....",
+    ),
+    "bat3": (  # 50–74%: 3/4, falta el cuarto superior izquierdo
+        ".......###.....",
+        ".......#####...",
+        ".......######..",
+        ".......#######.",
+        ".......#######.",
+        ".......########",
+        ".......########",
+        ".......########",
+        "###############",
+        "###############",
+        ".#############.",
+        ".#############.",
+        "..###########..",
+        "...#########...",
+        ".....#####.....",
+    ),
+    "bat2": (  # 25–49%: semicírculo derecho (2/4)
+        ".......###.....",
+        ".......#####...",
+        ".......######..",
+        ".......#######.",
+        ".......#######.",
+        ".......########",
+        ".......########",
+        ".......########",
+        ".......########",
+        ".......########",
+        ".......#######.",
+        ".......#######.",
+        ".......######..",
+        ".......#####...",
+        ".......###.....",
+    ),
+    "bat1": (  # <25%: cuarto superior derecho (1/4)
+        ".......###.....",
+        ".......#####...",
+        ".......######..",
+        ".......#######.",
+        ".......#######.",
+        ".......########",
+        ".......########",
+        ".......########",
+        "...............",
+        "...............",
+        "...............",
+        "...............",
+        "...............",
+        "...............",
+        "...............",
+    ),
+    "charge": (  # rayo 8×15, centrado en el mismo lugar
+        ".........##....",
+        "........###....",
+        ".......###.....",
+        "......###......",
+        ".....###.......",
+        "....###........",
+        "....#######....",
+        "...#######.....",
+        ".......###.....",
+        "......###......",
+        "......##.......",
+        ".....##........",
+        "....##.........",
+        "....#..........",
+        "...##..........",
+    ),
+}
+VARIANTES_BATERIA = tuple(BATERIAS)
+
+
+def estampar_bateria(im, variante):
+    """Copia la imagen y pinta el indicador. variante None deja la base sin símbolo."""
+    out = im.copy()
+    if not variante:
+        return out
+    filas = BATERIAS[variante]
+    px = out.load()
+    for dy, fila in enumerate(filas):
+        for dx, ch in enumerate(fila):
+            if ch == "#":
+                px[BAT_LEFT + dx, BAT_TOP + dy] = 0
+    return out
+
+
 def a_1bit(im):
     return im.point(lambda p: 255 if p >= UMBRAL else 0).convert("L")
 
@@ -315,6 +423,25 @@ def dibujar(data):
         lz.text((40, 150), str(e)[:70], F("Inter-Regular", 13))
         return a_1bit(lz.im)
 
-def png_a_archivo(path, data):
+def png_a_archivo(path, data, variante=None):
     im = dibujar(data)
+    if variante:
+        im = estampar_bateria(im, variante)
     return png_1bit(path, im), im
+
+
+def png_variantes(dir_screens, nombre, data):
+    """Dibuja una sola vez y escribe la base más las 5 variantes de batería.
+
+    nombre: tablero_medio_b-AAAAMMDD-HHMMSS.png
+    variantes: tablero_medio_b-AAAAMMDD-HHMMSS_bat4.png (etc.)
+    """
+    im = dibujar(data)
+    base = os.path.join(dir_screens, nombre)
+    escritos = {None: (base, png_1bit(base, im), im)}
+    raiz, ext = os.path.splitext(nombre)
+    for var in VARIANTES_BATERIA:
+        ruta = os.path.join(dir_screens, f"{raiz}_{var}{ext}")
+        stamped = estampar_bateria(im, var)
+        escritos[var] = (ruta, png_1bit(ruta, stamped), stamped)
+    return escritos

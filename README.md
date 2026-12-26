@@ -11,11 +11,14 @@ Un script baja precios públicos, dibuja un PNG y deja dos JSON. GitHub Actions 
 3. `build_site.py` escribe el sitio:
    - `api/setup` y `api/display`: JSON sin extensión. El firmware pide exactamente esas rutas y solo acepta HTTP 200. Un directorio con `index.html` haría que Pages responda 301, y el equipo no sigue esa redirección.
    - `screens/tablero_medio_b-AAAAMMDD-HHMMSS.png`: un archivo nuevo en cada corrida, así el equipo la vuelve a bajar. `image_url` es una URL https absoluta.
+   - En la misma pasada, sin volver a bajar precios, se publican cinco PNG más con la bolita de batería: `…_bat4.png`, `…_bat3.png`, `…_bat2.png`, `…_bat1.png` y `…_charge.png`.
 4. El workflow sube esa carpeta como artifact y la despliega en Pages. Las imágenes no se commitean.
 
 En el equipo, **API server** (Advanced Settings → Server), sin barra al final y sin `/api`:
 
 https://franjsa86.github.io/trmnl-precios
+
+Así el equipo ve la pantalla de siempre, sin indicador. Para mostrar la batería, el API server tiene que ser el Worker de `worker/` (ver `worker/README.md`): Pages no lee el voltaje.
 
 El equipo hace `GET /api/setup` y `GET /api/display`, y baja el `image_url` que le devuelven. En `api/display` le pedimos que vuelva a los **900 segundos** (15 minutos), a toda hora.
 
@@ -24,6 +27,8 @@ El equipo hace `GET /api/setup` y `GET /api/display`, y baja el `image_url` que 
 Diseño `tablero_medio_b`: fondo blanco, texto negro, PNG de 1 bit, 800×480.
 
 Arriba, de izquierda a derecha: S&P 500, Nasdaq, Bitcoin, dólar MEP y dólar CCL. Abajo, en la misma grilla de siempre (dos filas de cinco), con precio, variación y minigráfico: AMZN, META, KO, PFE y GGAL; abajo MSFT, TSLA, MCD, NU y MELI. Abajo a la derecha, la fecha y la hora de Argentina. Si un dato viene atrasado, aparece «Con retraso»; si no hay ninguno fresco, «Sin conexión».
+
+Cuando el equipo pasa por el Worker, en el centro del pie (x=400) aparece una bolita de 15 px, sin texto ni números: disco lleno (≥75 %), tres cuartos, mitad, un cuarto (<25 %) o un rayo si está cargando. Lo vacío queda blanco, sin contorno.
 
 La lista está en `config.json`. El campo `grupo` (Tecnológicas, LATAM, USA defensivas) solo ordena la lista; no se dibuja. Ahí no hay cantidades ni un ranking de la cartera. GGAL es el ADR de Grupo Financiero Galicia; KO es Coca-Cola.
 
@@ -72,6 +77,10 @@ Pages puede cachear `api/display` hasta 10 minutos (`Cache-Control: max-age=600`
 - **422**: el cuerpo no es `{"ref":"main"}`, o `main` no existe. El workflow tiene que estar en la rama por defecto.
 - **Pages no cambia**: la corrida de Actions falló (mirá el log), el CDN todavía sirve el JSON viejo (esperá esos 10 minutos), o el equipo sigue con `refresh_rate` viejo y duerme una hora. Con el JSON actual vuelve cada 15 minutos.
 - **404 Site not found**: en el repo, Settings → Pages → Build and deployment → Source tiene que ser **GitHub Actions**.
+
+## Indicador de batería
+
+La imagen por defecto de Pages no lleva símbolo. El Worker elige la variante según los headers del TRMNL. Instrucciones de despliegue: `worker/README.md`.
 
 ## Notebook de respaldo
 

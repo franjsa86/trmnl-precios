@@ -1,0 +1,9 @@
+{
+  "name": "trmnl-precios-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test_mapeo.mjs",
+    "deploy": "npx wrangler deploy"
+  }
+}
